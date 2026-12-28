@@ -46,6 +46,8 @@ There are two ways you can use this plugin:
 * FIX: Statistics include all sent eCards
 * FIX: The link to the eCard Designer in the missing template notice
 * FIX: PHP warnings when the update server is not available, and on PHP 8.5 with the CAPTCHA on
+* REMOVE: Unused script and image detach code
+
 = 5.7.0 =
 * SECURITY: User uploads are validated as images and stored through the Media Library (previously any file type could be uploaded to wp-content/uploads)
 * SECURITY: Fix CAPTCHA bypass (an expired answer matched an empty one; guests shared one answer)

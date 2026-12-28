@@ -164,51 +164,6 @@ function ecard_send_later( $ecard ) {
 
 
 
-/*
- * Attach additional images to any post or page straight from Media Library
- */
-add_action( 'wp_ajax_ecards_detach', 'ecards_detach_callback' );
-add_action( 'wp_ajax_nopriv_ecards_detach', 'ecards_detach_callback' );
-
-function ecards_detach_callback() {
-    // Verify nonce
-    if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( $_POST['nonce'], 'ecards_detach_nonce' ) ) {
-        wp_send_json_error( 'Invalid nonce' );
-    }
-
-    // Verify user capabilities
-    if ( ! current_user_can( 'edit_posts' ) ) {
-        wp_send_json_error( 'Insufficient permissions' );
-    }
-
-    // Sanitize and validate input
-    $post_id   = isset( $_POST['whatPost'] ) ? absint( $_POST['whatPost'] ) : 0;
-    $delete_id = isset( $_POST['whatToDelete'] ) ? absint( $_POST['whatToDelete'] ) : 0;
-
-    if ( ! $post_id || ! $delete_id ) {
-        wp_send_json_error( 'Invalid post IDs' );
-    }
-
-    $my_post = [
-        'ID'          => $delete_id,
-        'post_parent' => 0,
-    ];
-    wp_update_post( $my_post );
-
-    $selected_images = get_post_meta( $post_id, '_ecards_additional_images', true );
-    if ( ! empty( $selected_images ) ) {
-        $additional_images = explode( '|', $selected_images );
-        foreach ( array_keys( $additional_images, $delete_id, true ) as $key ) {
-            unset( $additional_images[ $key ] );
-        }
-        update_post_meta( $post_id, '_ecards_additional_images', array_values( $additional_images ) );
-    }
-
-    wp_send_json_success();
-}
-
-
-
 function ecard_datetime_picker() {
     $day       = wp_date( 'd' );
     $month     = wp_date( 'm' );
