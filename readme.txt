@@ -5,7 +5,7 @@ License: GPLv3
 Requires at least: 4.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 5.7.0
+Stable tag: 5.7.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Donate link: https://buymeacoffee.com/wolffe
@@ -30,6 +30,7 @@ There are two ways you can use this plugin:
 
 == Changelog ==
 
+= 5.7.1 =
 = 5.7.0 =
 * SECURITY: User uploads are validated as images and stored through the Media Library (previously any file type could be uploaded to wp-content/uploads)
 * SECURITY: Fix CAPTCHA bypass (an expired answer matched an empty one; guests shared one answer)
