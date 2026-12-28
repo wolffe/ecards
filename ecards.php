@@ -245,8 +245,8 @@ function wp_ecard_display_ecards( $atts ) {
             // Get the gallery info
             $gallery = get_post_gallery( $collection_id, false );
 
-            if ( isset( $gallery ) && isset( $gallery['ids'] ) && is_array( $gallery['ids'] ) && count( $gallery['ids'] ) > 0 ) {
-                // Make an array of image IDs
+            if ( ! empty( $gallery['ids'] ) ) {
+                // The IDs are a comma-separated string
                 $id_array = explode( ',', $gallery['ids'] );
             }
         }
