@@ -334,8 +334,10 @@ function wp_ecard_display_ecards( $atts ) {
         if ( $ecard_send_behaviour === 1 ) {
             $recipient_emails = [];
 
-            // Handle CSV file upload
-            if ( ! empty( $_FILES['email_csv']['name'] ) ) {
+            // Handle CSV file upload, only when the option is on
+            $allow_csv = (int) get_option( 'ecard_allow_csv' ) === 1;
+
+            if ( $allow_csv && ! empty( $_FILES['email_csv']['name'] ) ) {
                 $file = $_FILES['email_csv'];
                 if ( strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) === 'csv' && is_uploaded_file( $file['tmp_name'] ) && (int) $file['size'] <= MB_IN_BYTES ) {
                     $recipient_emails = ecard_process_csv_file( $file );
@@ -358,6 +360,15 @@ function wp_ecard_display_ecards( $atts ) {
 
             if ( empty( $recipient_emails ) ) {
                 echo '<div class="ecard-error">' . __( 'Please provide at least one valid email address.', 'ecards' ) . '</div>';
+                return $output;
+            }
+
+            // Limit the recipients of one eCard, so the form can't be used to send bulk email
+            $max_recipients = (int) apply_filters( 'ecard_max_recipients', $allow_csv ? 100 : 10 );
+
+            if ( count( $recipient_emails ) > $max_recipients ) {
+                /* translators: %d: the highest number of recipients allowed. */
+                echo '<div class="ecard-error" role="alert">' . esc_html( sprintf( __( 'Please send your eCard to %d people or fewer at a time.', 'ecards' ), $max_recipients ) ) . '</div>';
                 return $output;
             }
 

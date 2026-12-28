@@ -31,6 +31,7 @@ There are two ways you can use this plugin:
 == Changelog ==
 
 = 5.7.1 =
+* SECURITY: Limit one eCard to 10 recipients, or 100 with CSV upload (`ecard_max_recipients` filter)
 * UPDATE: The CAPTCHA and Akismet are on by default for new installations
 * FIX: Collections made in the classic editor show their images
 = 5.7.0 =
