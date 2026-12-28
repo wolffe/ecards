@@ -140,6 +140,7 @@ function ecard_options_page() {
             // Get eCard data for the past 90 days
             $args   = [
                 'post_type'      => 'ecard',
+                'post_status'    => [ 'private', 'publish' ], // Sent now, and sent on schedule.
                 'posts_per_page' => -1,
                 'date_query'     => [
                     [
