@@ -301,7 +301,7 @@ function wp_ecard_display_ecards( $atts ) {
         $no_attachments = 1;
         $attach_id      = 0;
 
-        if ( ! empty( $_FILES['file']['name'] ) ) {
+        if ( (int) get_option( 'ecard_user_enable' ) === 1 && ! empty( $_FILES['file']['name'] ) ) {
             if ( ! ecard_is_valid_image_upload( 'file' ) ) {
                 echo '<div class="ecard-error">' . __( 'Please upload a JPEG, PNG, GIF, WebP or AVIF image.', 'ecards' ) . '</div>';
                 return $output;
@@ -474,7 +474,7 @@ function wp_ecard_display_ecards( $atts ) {
 
                 set_post_thumbnail( $ecard_id, $ecard_picked );
             }
-            if ( ! empty( $_FILES['file']['name'] ) ) {
+            if ( $attach_id ) {
                 set_post_thumbnail( $ecard_id, $attach_id );
             }
 
