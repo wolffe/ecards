@@ -31,8 +31,8 @@ function ecard_options_page() {
         update_option( 'ecard_gdpr_privacy_policy_page', (int) $_POST['ecard_gdpr_privacy_policy_page'] );
 
         // Check, unslash and sanitize
-        update_option( 'ecard_shortcode_fix', isset( $_POST['ecard_shortcode_fix'] ) ? (int) sanitize_text_field( $_POST['ecard_shortcode_fix'] ) : 0 );
-        update_option( 'ecard_html_fix', isset( $_POST['ecard_html_fix'] ) ? (int) sanitize_text_field( $_POST['ecard_html_fix'] ) : 0 );
+        update_option( 'ecard_shortcode_fix', isset( $_POST['ecard_shortcode_fix'] ) ? 'on' : 'off' );
+        update_option( 'ecard_html_fix', isset( $_POST['ecard_html_fix'] ) ? 'on' : 'off' );
 
         update_option( 'ecard_use_akismet', sanitize_text_field( $_POST['ecard_use_akismet'] ) );
         update_option( 'ecard_captcha', (int) sanitize_text_field( $_POST['ecard_captcha'] ) );
