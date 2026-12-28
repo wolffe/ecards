@@ -116,6 +116,12 @@ function ecards_install() {
 
 register_activation_hook( __FILE__, 'ecards_install' );
 
+function ecards_deactivate() {
+    wp_clear_scheduled_hook( 'ecard_cleanup' );
+}
+
+register_deactivation_hook( __FILE__, 'ecards_deactivate' );
+
 
 
 function ecards_enqueue_scripts() {
