@@ -98,12 +98,12 @@ function ecards_install() {
     add_option( 'ecard_shortcode_fix', 'off' );
     add_option( 'ecard_html_fix', 'off' );
     add_option( 'ecard_allow_cc', 'off' );
-    add_option( 'ecard_use_akismet', 'false' );
+    add_option( 'ecard_use_akismet', 'true' );
     add_option( 'ecard_columns', 3 );
-    add_option( 'ecard_captcha', 0 );
+    // The CAPTCHA image needs the GD extension.
+    add_option( 'ecard_captcha', function_exists( 'imagecreatetruecolor' ) ? 1 : 0 );
 
     add_option( 'ecard_allow_csv', 0 );
-    add_option( 'ecard_captcha', 0 );
 
     add_option( 'ecard_use_shadow', 1 );
     add_option( 'ecard_use_highlight', 1 );
