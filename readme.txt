@@ -34,6 +34,7 @@ There are two ways you can use this plugin:
 * SECURITY: Shortcodes and blocks in a visitor's message no longer run when a scheduled eCard is sent
 * SECURITY: Scheduling, image uploads, CSV uploads and copies to self are ignored when their setting is off
 * SECURITY: Limit one eCard to 10 recipients, or 100 with CSV upload (`ecard_max_recipients` filter)
+* SECURITY: The update check only accepts plain data from the update server
 * UPDATE: The CAPTCHA and Akismet are on by default for new installations
 * FIX: An eCard scheduled for a time that has passed is sent now instead of being lost
 * FIX: Half-hour send times are no longer rounded down to the hour
@@ -44,6 +45,7 @@ There are two ways you can use this plugin:
 * FIX: The shortcode and HTML debugging options can be turned on
 * FIX: Statistics include all sent eCards
 * FIX: The link to the eCard Designer in the missing template notice
+* FIX: PHP warnings when the update server is not available, and on PHP 8.5 with the CAPTCHA on
 = 5.7.0 =
 * SECURITY: User uploads are validated as images and stored through the Media Library (previously any file type could be uploaded to wp-content/uploads)
 * SECURITY: Fix CAPTCHA bypass (an expired answer matched an empty one; guests shared one answer)
