@@ -740,7 +740,6 @@ function ecard_generate_captcha() {
     ob_start();
     imagepng( $image );
     $image_data = ob_get_clean();
-    imagedestroy( $image );
 
     if ( empty( $image_data ) ) {
         return false;
