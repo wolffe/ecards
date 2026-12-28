@@ -92,9 +92,38 @@ function ecard_check_spam( $content ) {
     return $is_spam;
 }
 
-add_action( 'publish_ecard', 'ecard_send_later' );
+/**
+ * The date and time the visitor chose, or null to send the eCard now: scheduling is off, not ticked, or the time has passed.
+ */
+function ecard_requested_send_time() {
+    if ( (int) get_option( 'ecard_send_later' ) !== 1 || ! isset( $_POST['ecard_send_time_enable'] ) ) {
+        return null;
+    }
 
-function ecard_send_later( $ecard_id ) {
+    $time = sanitize_text_field( wp_unslash( $_POST['ecard_send_time_hour'] ?? '' ) );
+
+    if ( ! preg_match( '/^([01][0-9]|2[0-3]):(00|30)$/', $time ) ) {
+        return null;
+    }
+
+    $date = sprintf( '%04d-%02d-%02d', (int) ( $_POST['ecard_send_time_year'] ?? 0 ), (int) ( $_POST['ecard_send_time_month'] ?? 0 ), (int) ( $_POST['ecard_send_time_day'] ?? 0 ) );
+
+    $send_at = date_create_immutable( $date . ' ' . $time, wp_timezone() );
+
+    // WordPress publishes at once when the date is less than a minute away.
+    return $send_at && $send_at > current_datetime()->modify( '+2 minutes' ) ? $send_at : null;
+}
+
+// Runs once, when a scheduled eCard is published. Later edits don't send it again.
+add_action( 'future_to_publish', 'ecard_send_later' );
+
+function ecard_send_later( $ecard ) {
+    if ( $ecard->post_type !== 'ecard' ) {
+        return;
+    }
+
+    $ecard_id = $ecard->ID;
+
     $ecard_send_behaviour = get_option( 'ecard_send_behaviour' );
 
     // Send eCard
@@ -113,10 +142,11 @@ function ecard_send_later( $ecard_id ) {
     $subject = str_replace( '[name]', $ecard_from, $subject );
     $subject = str_replace( '[email]', $ecard_email_from, $subject );
 
-    $ecard_object        = get_post( $ecard_id );
-    $ecard_email_message = apply_filters( 'the_content', $ecard_object->post_content );
+    // The visitor's message is inside, so shortcodes and blocks must not run.
+    $ecard_email_message = $ecard->post_content;
 
     $headers   = [];
+    $headers[] = "Reply-To: $ecard_from <$ecard_email_from>";
     $headers[] = 'Content-Type: text/html;';
     $headers[] = 'X-Mailer: WordPress/eCards;';
 
@@ -180,10 +210,10 @@ function ecards_detach_callback() {
 
 
 function ecard_datetime_picker() {
-    $day       = gmdate( 'd' );
-    $month     = gmdate( 'm' );
-    $startyear = gmdate( 'Y' );
-    $endyear   = gmdate( 'Y' ) + 10;
+    $day       = wp_date( 'd' );
+    $month     = wp_date( 'm' );
+    $startyear = (int) wp_date( 'Y' );
+    $endyear   = $startyear + 10;
     $months    = [ '', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December' ];
 
     $html = '<div class="ecard-datetime-picker" role="group" aria-label="' . esc_attr__( 'Select date and time to send the eCard', 'ecards' ) . '">';

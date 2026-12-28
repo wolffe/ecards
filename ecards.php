@@ -447,37 +447,36 @@ function wp_ecard_display_ecards( $atts ) {
             /**
              * Create eCard object (custom post type)
              */
-            if ( isset( $_POST['ecard_send_time_enable'] ) && (int) $_POST['ecard_send_time_enable'] === 1 ) {
-                $current_datetime = current_datetime();
-                $current_datetime = $current_datetime->format( 'Y/m/d H:i:s' );
+            $send_copy = isset( $_POST['ecard_allow_cc'] ) && get_option( 'ecard_allow_cc' ) === 'on';
+            $send_at   = ecard_requested_send_time();
 
-                $ecard_built_date = sprintf( '%04d-%02d-%02d %02d:00', (int) $_POST['ecard_send_time_year'], (int) $_POST['ecard_send_time_month'], (int) $_POST['ecard_send_time_day'], (int) $_POST['ecard_send_time_hour'] );
-                $ecard_send_time  = strtotime( $ecard_built_date );
-                $ecard_send_time  = gmdate( 'Y-m-d H:i:s', $ecard_send_time );
+            $ecard_content_converted = str_replace( '[name]', $ecard_from, $ecard_content );
+            $ecard_content_converted = str_replace( '[email]', $ecard_email_from, $ecard_content_converted );
 
-                $ecard_post = [
-                    'post_title'   => __( 'eCard', 'ecards' ) . ' (' . $current_datetime . ')',
-                    'post_content' => $ecard_template,
-                    'post_status'  => 'future',
-                    'post_type'    => 'ecard',
-                    'post_author'  => 1,
-                    'post_date'    => $ecard_send_time,
-                ];
-            } else {
-                $current_datetime = current_datetime();
-                $current_datetime = $current_datetime->format( 'Y/m/d H:i:s' );
+            $ecard_post = [
+                'post_title'   => __( 'eCard', 'ecards' ) . ' (' . current_datetime()->format( 'Y/m/d H:i:s' ) . ')',
+                'post_content' => $ecard_template,
+                'post_status'  => $send_at ? 'future' : 'private',
+                'post_type'    => 'ecard',
+                'post_author'  => 1,
+                'meta_input'   => [
+                    'ecard_name'            => $ecard_from,
+                    'ecard_email_sender'    => $ecard_email_from,
+                    'ecard_email_recipient' => $ecard_to,
+                    'ecard_content'         => sanitize_text_field( $ecard_content_converted ),
+                ],
+            ];
 
-                $ecard_post = [
-                    'post_title'   => __( 'eCard', 'ecards' ) . ' (' . $current_datetime . ')',
-                    'post_content' => $ecard_template,
-                    'post_status'  => 'private',
-                    'post_type'    => 'ecard',
-                    'post_author'  => 1,
-                ];
+            if ( $send_copy ) {
+                $ecard_post['meta_input']['ecard_email_cc'] = 'on';
+            }
+
+            if ( $send_at ) {
+                $ecard_post['post_date'] = $send_at->format( 'Y-m-d H:i:s' );
             }
 
             // Insert the eCard into the database
-            $ecard_id = wp_insert_post( $ecard_post );
+            $ecard_id = wp_insert_post( wp_slash( $ecard_post ) );
 
             if ( isset( $_POST['ecard_pick_me'] ) ) {
                 // Add featured image to post
@@ -489,19 +488,7 @@ function wp_ecard_display_ecards( $atts ) {
                 set_post_thumbnail( $ecard_id, $attach_id );
             }
 
-            add_post_meta( $ecard_id, 'ecard_name', $ecard_from, true );
-            add_post_meta( $ecard_id, 'ecard_email_sender', $ecard_email_from, true );
-            add_post_meta( $ecard_id, 'ecard_email_recipient', $ecard_to, true );
-            if ( isset( $_POST['ecard_allow_cc'] ) ) {
-                add_post_meta( $ecard_id, 'ecard_email_cc', 'on', true );
-            }
-
-            $ecard_content_converted = str_replace( '[name]', $ecard_from, $ecard_content );
-            $ecard_content_converted = str_replace( '[email]', $ecard_email_from, $ecard_content_converted );
-
-            add_post_meta( $ecard_id, 'ecard_content', sanitize_text_field( $ecard_content_converted ), true );
-
-            if ( ! isset( $_POST['ecard_send_time_enable'] ) ) {
+            if ( ! $send_at ) {
                 // mail sending
                 if ( is_array( $ecard_to ) ) {
                     foreach ( $ecard_to as $recipient ) {
@@ -519,7 +506,7 @@ function wp_ecard_display_ecards( $atts ) {
                     }
                 }
 
-                if ( isset( $_POST['ecard_allow_cc'] ) ) {
+                if ( $send_copy ) {
                     ecard_mail( $ecard_email_from, $subject, $ecard_template, $headers );
                 }
             }
