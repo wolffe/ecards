@@ -42,6 +42,7 @@ There are two ways you can use this plugin:
 * FIX: The date picker uses the site's time zone
 * FIX: Collections made in the classic editor show their images
 * FIX: The shortcode and HTML debugging options can be turned on
+* FIX: The link to the eCard Designer in the missing template notice
 = 5.7.0 =
 * SECURITY: User uploads are validated as images and stored through the Media Library (previously any file type could be uploaded to wp-content/uploads)
 * SECURITY: Fix CAPTCHA bypass (an expired answer matched an empty one; guests shared one answer)

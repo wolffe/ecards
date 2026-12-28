@@ -105,7 +105,7 @@ function ecard_options_page() {
         $ecard_template = get_option( 'ecard_template' );
 
         if ( empty( $ecard_template ) ) {
-            echo '<div id="message" class="error notice is-dismissible"><p>' . __( 'You have not set an email template for eCards! <a href="' . admin_url( 'options-general.php?page=ecards&tab=designer' ) . '">Click here</a> to set it.', 'ecards' ) . '</p></div>';
+            echo '<div id="message" class="error notice is-dismissible"><p>' . __( 'You have not set an email template for eCards! <a href="' . admin_url( 'edit.php?post_type=ecard&page=ecard_options_page&tab=ecards_designer' ) . '">Click here</a> to set it.', 'ecards' ) . '</p></div>';
         }
 
         $active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'ecards_dashboard';
